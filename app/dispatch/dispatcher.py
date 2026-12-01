@@ -80,18 +80,15 @@ def dispatch() -> None:
             applied_rule = config.mercure.rules.get(task_instance.info.get("applied_rule"))
             if applied_rule is not None:
                 return applied_rule.priority
-            triggered_rule_names = task_instance.info.get("triggered_rules")
-            # replace/return the priority if a rule with higher priority is found
-            for rule_name in triggered_rule_names:
-                current_priority = config.mercure.get("rules", {}).get(rule_name, {}).get("priority")
-                if current_priority == "urgent":
-                    return "urgent"
-                elif current_priority == "normal":
-                    return "normal"
-                elif current_priority == "offpeak" and priority == "":
-                    return "offpeak"
-            else:
-                return "normal"
+            # A routed series can trigger several rules; the highest priority among them wins
+            priorities = {config.mercure.rules[name].priority
+                          for name in task_instance.info.triggered_rules
+                          if name in config.mercure.rules}
+            if "urgent" in priorities:
+                return "urgent"
+            if "offpeak" in priorities and "normal" not in priorities:
+                return "offpeak"
+            return "normal"
         except Exception:
             logger.exception("Error while checking priority")
             return "normal"

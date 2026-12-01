@@ -40,7 +40,7 @@ def processing_dir() -> Path:
     return Path("/var/processing")
 
 
-def ready_outgoing_task(task_id: str, targets=("test_target",), status=None) -> Path:
+def ready_outgoing_task(task_id: str, targets=("test_target",), status=None, rules=("catchall",)) -> Path:
     """Create a task folder in the outgoing folder that is ready for dispatching."""
     folder = outgoing_dir() / task_id
     folder.mkdir(parents=True, exist_ok=True)
@@ -53,7 +53,7 @@ def ready_outgoing_task(task_id: str, targets=("test_target",), status=None) -> 
             "action": "route",
             "uid": "TESTUID",
             "uid_type": "series",
-            "triggered_rules": {"catchall": True},
+            "triggered_rules": {rule: True for rule in rules},
             "applied_rule": "",
             "mrn": "",
             "acc": "",
